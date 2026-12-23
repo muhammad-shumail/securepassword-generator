@@ -1,79 +1,99 @@
 <script>
-  import { Shield, Clock, Zap } from 'lucide-svelte';
+  import { Shield, Clock, Zap } from "@lucide/svelte";
 
-  let { password, strength } = $props();
+  let { strength } = $props();
 
+  /** @param {number} seconds */
   function formatTime(seconds) {
-    if (seconds < 1) return 'Less than a second';
+    if (seconds < 1) return "Less than a second";
     if (seconds < 60) return `${Math.round(seconds)} seconds`;
     if (seconds < 3600) return `${Math.round(seconds / 60)} minutes`;
     if (seconds < 86400) return `${Math.round(seconds / 3600)} hours`;
-    if (seconds < 31536000) return `${Math.round(seconds / 86400)} days`;
-    if (seconds < 31536000000) return `${Math.round(seconds / 31536000)} years`;
-    if (seconds < 31536000000000) return `${Math.round(seconds / 31536000000)} thousand years`;
-    if (seconds < 31536000000000000) return `${Math.round(seconds / 31536000000000)} million years`;
-    return `${Math.round(seconds / 31536000000000000)} billion years`;
+    const years = seconds / 31536000;
+    if (years < 1000) return `${Math.round(years)} years`;
+
+    const exponent = Math.floor(Math.log10(years));
+    const coefficient = years / 10 ** exponent;
+    return `About ${coefficient.toFixed(1)} × 10^${exponent} years`;
   }
 
+  /** @param {number} score */
   function getStrengthColor(score) {
-    if (score < 25) return 'from-red-500 to-red-600';
-    if (score < 50) return 'from-orange-500 to-orange-600';
-    if (score < 75) return 'from-yellow-500 to-yellow-600';
-    return 'from-green-500 to-green-600';
+    if (score < 25) return "from-red-500 to-red-600";
+    if (score < 50) return "from-orange-500 to-orange-600";
+    if (score < 75) return "from-yellow-500 to-yellow-600";
+    return "from-green-500 to-green-600";
   }
 
+  /** @param {number} score */
   function getStrengthLabel(score) {
-    if (score < 25) return 'Weak';
-    if (score < 50) return 'Fair';
-    if (score < 75) return 'Good';
-    return 'Strong';
-  }
-
-  function getStrengthIcon(score) {
-    if (score < 50) return Shield;
-    if (score < 75) return Zap;
-    return Shield;
+    if (score < 25) return "Weak";
+    if (score < 50) return "Fair";
+    if (score < 75) return "Good";
+    return "Strong";
   }
 </script>
 
-<div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6 transition-all duration-300">
-  <h2 class="text-2xl font-semibold text-gray-800 dark:text-white mb-6 flex items-center gap-2">
+<div
+  class="rounded-2xl bg-white p-6 shadow-xl transition-all duration-300 dark:bg-gray-800"
+>
+  <h2
+    class="mb-6 flex items-center gap-2 text-2xl font-semibold text-gray-800 dark:text-white"
+  >
     <Shield class="text-blue-600 dark:text-blue-400" size={24} />
-    Password Strength Analysis
+    Password strength estimate
   </h2>
 
   <!-- Strength Meter -->
   <div class="mb-6">
-    <div class="flex justify-between items-center mb-2">
-      <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Strength</span>
-      <span class="text-sm font-semibold text-gray-800 dark:text-white">
+    <div class="mb-2 flex items-center justify-between">
+      <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+        Estimated rating
+      </span>
+      <span
+        class="text-sm font-semibold text-gray-800 dark:text-white"
+        aria-live="polite"
+      >
         {getStrengthLabel(strength.score)}
       </span>
     </div>
-    <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3 overflow-hidden">
-      <div 
-        class="h-full bg-gradient-to-r {getStrengthColor(strength.score)} transition-all duration-500 ease-out rounded-full"
+    <div
+      class="h-3 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700"
+    >
+      <div
+        class="h-full bg-gradient-to-r {getStrengthColor(
+          strength.score,
+        )} rounded-full transition-all duration-500 ease-out"
         style="width: {strength.score}%"
+        role="progressbar"
+        aria-label="Estimated password strength"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow={Math.round(strength.score)}
       ></div>
     </div>
   </div>
 
   <!-- Metrics -->
-  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-    <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
-      <div class="flex items-center gap-2 mb-2">
+  <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <div class="rounded-lg bg-gray-50 p-4 dark:bg-gray-700">
+      <div class="mb-2 flex items-center gap-2">
         <Zap class="text-yellow-500" size={20} />
-        <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Entropy</span>
+        <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+          Estimated entropy
+        </span>
       </div>
       <span class="text-lg font-semibold text-gray-800 dark:text-white">
         {Math.round(strength.entropy)} bits
       </span>
     </div>
 
-    <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
-      <div class="flex items-center gap-2 mb-2">
+    <div class="rounded-lg bg-gray-50 p-4 dark:bg-gray-700">
+      <div class="mb-2 flex items-center gap-2">
         <Clock class="text-blue-500" size={20} />
-        <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Crack Time</span>
+        <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+          Estimated crack time
+        </span>
       </div>
       <span class="text-lg font-semibold text-gray-800 dark:text-white">
         {formatTime(strength.secondsToCrack)}
@@ -82,24 +102,34 @@
   </div>
 
   <!-- Analysis Details -->
-  <div class="bg-gradient-to-r from-blue-50 to-purple-50 dark:from-gray-700 dark:to-gray-600 rounded-lg p-4">
-    <h3 class="font-semibold text-gray-800 dark:text-white mb-2">Analysis</h3>
-    <p class="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
-      This password has <strong>{Math.round(strength.entropy)} bits of entropy</strong> and would take approximately 
-      <strong>{formatTime(strength.secondsToCrack)}</strong> to crack using brute force attacks 
-      (assuming 1 billion guesses per second).
+  <div
+    class="rounded-lg bg-gradient-to-r from-blue-50 to-purple-50 p-4 dark:from-gray-700 dark:to-gray-600"
+  >
+    <h3 class="mb-2 font-semibold text-gray-800 dark:text-white">Analysis</h3>
+    <p class="text-sm leading-relaxed text-gray-600 dark:text-gray-300">
+      Based on uniform random selection from the chosen character pool, this
+      password has an estimated
+      <strong>{Math.round(strength.entropy)} bits of entropy</strong>. The time
+      estimate assumes 1 billion guesses per second and an average exhaustive
+      search; actual attack speeds and strategies vary.
     </p>
-    
+
     {#if strength.score < 50}
-      <div class="mt-3 p-3 bg-orange-100 dark:bg-orange-900/30 border-l-4 border-orange-500 rounded">
+      <div
+        class="mt-3 rounded border-l-4 border-orange-500 bg-orange-100 p-3 dark:bg-orange-900/30"
+      >
         <p class="text-sm text-orange-800 dark:text-orange-200">
-          <strong>Recommendation:</strong> Consider increasing the password length or including more character types for better security.
+          <strong>Recommendation:</strong> Consider increasing the password length
+          or including more character types for better security.
         </p>
       </div>
     {:else if strength.score >= 75}
-      <div class="mt-3 p-3 bg-green-100 dark:bg-green-900/30 border-l-4 border-green-500 rounded">
+      <div
+        class="mt-3 rounded border-l-4 border-green-500 bg-green-100 p-3 dark:bg-green-900/30"
+      >
         <p class="text-sm text-green-800 dark:text-green-200">
-          <strong>Excellent!</strong> This password provides strong protection against brute force attacks.
+          <strong>High estimated strength.</strong> Keep it unique and store it in
+          a password manager.
         </p>
       </div>
     {/if}

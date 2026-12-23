@@ -1,38 +1,28 @@
-# sv
+# SecurePass Generator
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+A browser-based password generator built with SvelteKit. Passwords are generated locally with the Web Crypto API using unbiased random selection; the app does not send generated passwords to a server.
 
-## Creating a project
+## Requirements
 
-If you're seeing this, you've probably already done this step. Congrats!
+- Node.js 22.17 or newer
+- pnpm
 
-\`\`\`bash
-# create a new project in the current directory
-npx sv create
+## Development
 
-# create a new project in my-app
-npx sv create my-app
-\`\`\`
+```sh
+pnpm install
+pnpm dev
+```
 
-## Developing
+## Checks and production build
 
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+```sh
+pnpm test
+pnpm check
+pnpm lint
+pnpm build
+```
 
-\`\`\`bash
-npm run dev
+Run the deployed app over HTTPS so the browser can provide Web Crypto and clipboard access. If Web Crypto is unavailable, password generation fails visibly rather than using a weaker random source.
 
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
-\`\`\`
-
-## Building
-
-To create a production version of your app:
-
-\`\`\`bash
-npm run build
-\`\`\`
-
-You can preview the production build with `npm run preview`.
-
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+The strength panel is an estimate based on the configured character pool and uniform random selection. The crack-time figure assumes an attacker can make one billion guesses per second; real-world attack speeds, leaked passwords, and rate limits vary.

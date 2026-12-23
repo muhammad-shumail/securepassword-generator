@@ -1,12 +1,23 @@
 <script>
-  import { CheckCircle } from 'lucide-svelte';
+  import { AlertTriangle, CheckCircle } from "@lucide/svelte";
 
-  let { message } = $props();
+  let { message, type = "success" } = $props();
 </script>
 
-<div class="fixed bottom-4 right-4 z-50 animate-in slide-in-from-bottom-2 duration-300">
-  <div class="bg-green-600 text-white px-6 py-3 rounded-lg shadow-lg flex items-center gap-3 max-w-sm">
-    <CheckCircle size={20} />
+<div
+  class="animate-in slide-in-from-bottom-2 fixed right-4 bottom-4 z-50 duration-300"
+  role={type === "error" ? "alert" : "status"}
+>
+  <div
+    class="{type === 'error'
+      ? 'bg-red-600'
+      : 'bg-green-600'} flex max-w-sm items-center gap-3 rounded-lg px-6 py-3 text-white shadow-lg"
+  >
+    {#if type === "error"}
+      <AlertTriangle size={20} />
+    {:else}
+      <CheckCircle size={20} />
+    {/if}
     <span class="font-medium">{message}</span>
   </div>
 </div>
